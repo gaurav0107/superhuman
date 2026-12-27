@@ -159,11 +159,13 @@ Both require human inspection before resuming.
 After the loop ends (clean exit, halt, or break), render the table:
 
 ```bash
+printf "%-4s %-32s %-20s %s\n" iter repo outcome pr
 jq -r --arg loop "$LOOP_ID" \
   'select(.loop_id == $loop)
    | [.iter, .repo, .outcome, (.pr_url // "—")] | @tsv' "$LOG" \
-  | awk -F'\t' 'BEGIN{printf "%-4s %-32s %-20s %s\n","iter","repo","outcome","pr"}
-                {printf "%-4s %-32s %-20s %s\n",$1,$2,$3,$4}'
+  | while IFS="$(printf '\t')" read -r iter repo outcome pr; do
+      printf "%-4s %-32s %-20s %s\n" "$iter" "$repo" "$outcome" "$pr"
+    done
 ```
 
 ## Rules

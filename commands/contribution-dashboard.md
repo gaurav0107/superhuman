@@ -173,7 +173,9 @@ if [ -f "$LOOP_LOG" ]; then
     LOOP_TABLE=$(jq -r --arg loop "$LATEST_LOOP" \
       'select(.loop_id == $loop)
        | [.iter, .repo, .outcome, (.pr_url // "—")] | @tsv' "$LOOP_LOG" \
-      | awk -F'\t' '{printf "  %-4s %-32s %-20s %s\n",$1,$2,$3,$4}')
+      | while IFS="$(printf '\t')" read -r iter repo outcome pr; do
+          printf "  %-4s %-32s %-20s %s\n" "$iter" "$repo" "$outcome" "$pr"
+        done)
   fi
 fi
 ```
@@ -201,7 +203,9 @@ if [ -f "$REGRESS" ]; then
   R_SHIP=$(jq -s '[.[]|select(.kind=="shipped_violation")]|length' "$REGRESS" 2>/dev/null || echo 0)
   R_RERAISE=$(jq -s '[.[]|select(.kind=="maintainer_reraise")]|length' "$REGRESS" 2>/dev/null || echo 0)
   R_RECENT=$(tail -5 "$REGRESS" | jq -r '"\(.kind)\t\(.repo) \(.rule_id)"' 2>/dev/null \
-    | awk -F'\t' '{printf "  %-20s %s\n",$1,$2}')
+    | while IFS="$(printf '\t')" read -r kind rule; do
+        printf "  %-20s %s\n" "$kind" "$rule"
+      done)
 fi
 ```
 

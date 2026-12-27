@@ -177,12 +177,14 @@ log and render a summary table:
 
 ```bash
 FLEET_LOG="$HOME/.superhuman/global/fleet_runs.jsonl"
+printf "%-32s %-20s %-6s %s\n" repo outcome iters pr
 jq -r --arg id "$FLEET_ID" \
   'select(.fleet_id == $id and .outcome)
    | [.repo, .outcome, (.iterations // "—"), (.pr_url // "—")]
    | @tsv' "$FLEET_LOG" \
-  | awk -F'\t' 'BEGIN{printf "%-32s %-20s %-6s %s\n","repo","outcome","iters","pr";}
-                {printf "%-32s %-20s %-6s %s\n",$1,$2,$3,$4}'
+  | while IFS="$(printf '\t')" read -r repo outcome iters pr; do
+      printf "%-32s %-20s %-6s %s\n" "$repo" "$outcome" "$iters" "$pr"
+    done
 ```
 
 Example rendered output:

@@ -39,8 +39,10 @@ if [ -z "$ARG" ]; then
     exit 1
   fi
 elif [[ "$ARG" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+([[:space:]]+[0-9]+)?$ ]]; then
-  REPO=$(echo "$ARG" | awk '{print $1}')
-  MAYBE_ISSUE=$(echo "$ARG" | awk '{print $2}')
+  # The slash-command harness substitutes numbered parameters before bash runs.
+  read -r REPO MAYBE_ISSUE <<EOF
+$ARG
+EOF
   [ -n "$MAYBE_ISSUE" ] && ISSUE="$MAYBE_ISSUE"
 else
   echo "Usage: /contribute [owner/repo] [issue#]"
